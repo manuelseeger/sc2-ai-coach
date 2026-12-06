@@ -74,7 +74,7 @@ aibackend: "OpenAI"
 # Optional custom OpenAI endpoint. Leave empty for the default OpenAI API.
 openai_endpoint:
 # Which GPT model to use for OpenAI Responses API calls.
-gpt_model: "gpt-5.4"
+gpt_model: "gpt-6.2-sol"
 # Optional per-model pricing overrides. If omitted, built-in defaults are used.
 # model_pricing_per_million:
 #   gpt-5.4:

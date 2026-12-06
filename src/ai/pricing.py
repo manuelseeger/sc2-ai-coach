@@ -35,6 +35,11 @@ class ModelPricingOverride(BaseModel):
 
 
 MODEL_PRICING_PER_MILLION: dict[str, ModelPricing] = {
+    "gpt-6.2-sol": ModelPricing(
+        prompt_per_million=2.0,
+        cached_prompt_per_million=0.1,
+        completion_per_million=10.0,
+    ),
     "gpt-5.5": ModelPricing(
         prompt_per_million=5.0,
         cached_prompt_per_million=0.5,
