@@ -56,12 +56,10 @@ class OpenAIClientProvider:
     @property
     def client(self) -> OpenAI:
         if self._client is None:
-            organization = self._config.openai_org_id or None
             self._client = OpenAI(
                 http_client=self.http_client,
                 base_url=resolve_openai_base_url(self._config.openai_endpoint),
                 api_key=self._config.openai_api_key,
-                organization=organization,
             )
         return self._client
 

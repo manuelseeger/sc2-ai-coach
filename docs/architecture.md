@@ -209,7 +209,7 @@ Each handler typically:
 
 **`openai_provider.py`**: Shared sync OpenAI SDK client provider
 - Centralizes construction of the project's `OpenAI` client so application code and reusable tests do not create SDK clients directly
-- Reads `openai_endpoint`, `openai_api_key`, and `openai_org_id` from `config.py`
+- Reads `openai_endpoint` and `openai_api_key` from `config.py`
 - Reuses the SSL context from `shared.py` for SDK HTTP transport verification
 - Normalizes the SDK base URL to `https://api.openai.com/v1/` for the default OpenAI API or `{openai_endpoint}/openai/v1/` for custom endpoints
 - Applies endpoint-specific authorization through an `httpx` request hook: `Authorization: Bearer ...` for default OpenAI and `api-key: ...` for custom/Azure-style endpoints
@@ -506,7 +506,7 @@ The previous monolithic `src/playerinfo.py` has been split into two focused modu
 - Defines enums: `AudioMode`, `CoachEvent`, `AIBackend`, `TranscriberBackend`, `SC2Region`
 - Embeds the API-only `ApiConfig` under `config.api` (host, port, `web_dist_dir`, mongo connect timeout)
 - Exposes `load_current_settings(require_prepared_environment=True)` and `load_api_settings()` (no env preparation required); `get_config()` caches a process-wide instance for legacy code paths
-- Provides OpenAI SDK configuration consumed by `src.ai.openai_provider`: `openai_endpoint`, `openai_api_key`, `openai_org_id`
+- Provides OpenAI SDK configuration consumed by `src.ai.openai_provider`: `openai_endpoint`, `openai_api_key`
 
 **`src/runtime/audio_devices.py`**: Helper to auto-select a preferred microphone when `microphone_index` is unset.
 
@@ -876,7 +876,6 @@ interactive: true
 Secrets in `.env` file (Pydantic Settings reads them with the `AICOACH_` prefix and `__` nested delimiter):
 - `AICOACH_MONGO_DSN` - MongoDB connection string
 - `AICOACH_OPENAI_API_KEY` - OpenAI API key used by the shared SDK client provider
-- `AICOACH_OPENAI_ORG_ID` - OpenAI organization ID forwarded to the SDK client when configured
 - `AICOACH_OPENAI_ENDPOINT` - Optional OpenAI-compatible endpoint. Empty/default values use `https://api.openai.com/v1/`; custom values are normalized to `{endpoint}/openai/v1/` and use `api-key` authorization
 - `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET` - Battle.net OAuth
 - `AICOACH_TWITCH__CLIENT_ID`, `AICOACH_TWITCH__CLIENT_SECRET`, `AICOACH_TWITCH__CHANNEL` - Twitch integration credentials and target channel

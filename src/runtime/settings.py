@@ -206,7 +206,6 @@ class Config(ApiSettings):
     aibackend: AIBackend
     openai_endpoint: Optional[str] = None
     openai_api_key: str
-    openai_org_id: str
     gpt_model: str
     gpt_prompt_pricing_per_million: float | None = None
     gpt_cached_prompt_pricing_per_million: float | None = None

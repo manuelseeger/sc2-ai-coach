@@ -85,7 +85,6 @@ def load_test_settings(**_) -> Config:
         aibackend=AIBackend.openai,
         openai_endpoint=os.environ.get("AICOACH_OPENAI_ENDPOINT") or None,
         openai_api_key=os.environ.get("AICOACH_OPENAI_API_KEY", "test-api-key"),
-        openai_org_id=os.environ.get("AICOACH_OPENAI_ORG_ID", "test-org-id"),
         gpt_model="gpt-5.4",
         reasoning_effort="medium",
         reasoning_continuity_enabled=False,

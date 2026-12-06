@@ -127,7 +127,7 @@ Prerequisites:
 - Set up an OpenAI account and fund it with credits
 - Create an API key
 
-Add your OpenAI organization and API key to the environment variables: `AICOACH_OPENAI_API_KEY` and `AICOACH_OPENAI_ORG_ID`. If you are using a custom OpenAI-compatible endpoint, also set `AICOACH_OPENAI_ENDPOINT`.
+Add your OpenAI API key to the environment variable `AICOACH_OPENAI_API_KEY`. If you are using a custom OpenAI-compatible endpoint, also set `AICOACH_OPENAI_ENDPOINT`.
 
 The default model is `gpt-5.4` (configurable via `gpt_model` in config). Model pricing, cached prompt pricing, reasoning effort, and reasoning continuity can be configured in `config.yml`; built-in pricing defaults are used when no override is provided.
 
@@ -183,7 +183,7 @@ Invoked when the wake hotkey is pressed. AICoach asks for a question without add
 
 #### New replay event
 
-When a new replay is added to the replay folder while AICoach is running:
+When a replay is added to the replay folder while AICoach is running, the watcher only processes it if its in-game timestamp is strictly newer than the latest replay in the database. An empty database has no cutoff. For eligible replays, AICoach:
 
 - Adds the replay to the replay database
 - Offers to discuss the replay with you

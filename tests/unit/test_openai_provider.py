@@ -10,11 +10,10 @@ from src.ai.openai_provider import (
 )
 
 
-def make_provider_config(endpoint=None, api_key="test-key", org_id="test-org"):
+def make_provider_config(endpoint=None, api_key="test-key"):
     return SimpleNamespace(
         openai_endpoint=endpoint,
         openai_api_key=api_key,
-        openai_org_id=org_id,
     )
 
 
@@ -57,7 +56,6 @@ def test_provider_uses_ssl_context_and_bearer_header_for_default_openai(mocker):
         http_client=http_client,
         base_url=DEFAULT_OPENAI_BASE_URL,
         api_key="test-key",
-        organization="test-org",
     )
 
 
@@ -90,5 +88,4 @@ def test_provider_adds_api_key_header_for_custom_endpoint(mocker):
         http_client=http_client,
         base_url="https://example.openai.azure.com/openai/v1/",
         api_key="azure-key",
-        organization="test-org",
     )
