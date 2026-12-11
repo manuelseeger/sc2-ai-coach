@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 
 import sc2reader
@@ -208,6 +210,41 @@ def test_replaystats_worker_micro(replay_file, expected):
     replay = sc2reader.load_replay(replay_file)
     micro = player_worker_micro(replay)
     assert micro == expected
+
+
+@pytest.mark.parametrize(
+    "target",
+    [SimpleNamespace(name=None), None],
+    ids=["unnamed-unit", "missing-unit"],
+)
+def test_worker_micro_with_unresolved_target(target):
+    player = SimpleNamespace(sid=0, name="Player")
+    worker = SimpleNamespace(name="Drone")
+    replay = SimpleNamespace(
+        players=[player],
+        game_events=[
+            SimpleNamespace(
+                second=1, player=player, name="SelectionEvent", objects=[worker]
+            ),
+            SimpleNamespace(
+                second=1,
+                player=player,
+                name="UpdateTargetUnitCommandEvent",
+                target=target,
+            ),
+            SimpleNamespace(
+                second=3, player=player, name="SelectionEvent", objects=[worker]
+            ),
+            SimpleNamespace(
+                second=3,
+                player=player,
+                name="UpdateTargetUnitCommandEvent",
+                target=SimpleNamespace(name="MineralField750"),
+            ),
+        ],
+    )
+
+    assert player_worker_micro(replay) == {0: (0, 1)}
 
 
 @pytest.mark.parametrize(

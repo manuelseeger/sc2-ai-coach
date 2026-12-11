@@ -128,7 +128,8 @@ def get_micro_score(p0: list) -> tuple:
         ):
             continue
         if row["event"] == "UpdateTargetUnitCommandEvent":
-            if "MineralField" in row["target"]:
+            target = row["target"]
+            if isinstance(target, str) and "MineralField" in target:
                 found_unit_target = True
                 continue
         else:
