@@ -117,19 +117,19 @@ last_played_ago_max: 2400
 match_history_depth: 100
 
 # Current ladder season
-season: 67
-season_start: "2026-04-01"
+season: 68
+season_start: "2026-07-20"
 # Maps in the current ladder pool 
 ladder_maps:
- - "Celestial Enclave LE"
- - "10000 Feet LE"
- - "Old Republic LE"
- - "White Rabbit LE"
- - "Tourmaline LE"
- - "Ruby Rock LE"
- - "Winter Madness LE"
- - "Taito Citadel LE"
- - "Mothership LE"
+ - "At Eternity's Edge LE"
+ - "Blackrock LE"
+ - "Fear and Faith LE"
+ - "Lockdown LE"
+ - "Old Sun Temple LE"
+ - "Rainfall LE"
+ - "Rorschach LE"
+ - "Sanctuary III LE"
+ - "Washout LE"
 
 # Configure which replay fields to include per default when reading replays
 default_projection:
