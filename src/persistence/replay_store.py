@@ -268,6 +268,12 @@ class ReplayStore:
                 }
             )
 
+    def get_most_recent_replay(self) -> Replay | None:
+        return self.db.find_one(
+            Model=Replay,
+            sort=sort((Replay.unix_timestamp, -1)),  # type: ignore[arg-type]
+        )
+
     def get_most_recent_for_player(self, player_name: str) -> Replay:
         most_recent = self.db.find_one(
             Model=Replay,

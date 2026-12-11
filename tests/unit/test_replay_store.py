@@ -112,6 +112,19 @@ def test_create_replay_saves_replay_model(mocker):
     assert saved is replay
 
 
+def test_get_most_recent_replay_sorts_all_replays_by_timestamp(mocker):
+    expected = Replay.model_construct(unix_timestamp=100)
+    engine = mocker.Mock()
+    engine.find_one.return_value = expected
+    store = ReplayStore(SimpleNamespace(engine=engine))
+
+    assert store.get_most_recent_replay() is expected
+    engine.find_one.assert_called_once_with(
+        Model=Replay,
+        sort=sort((Replay.unix_timestamp, -1)),  # type: ignore[arg-type]
+    )
+
+
 def test_get_recent_for_player_queries_by_toon_handle_with_default_depth(mocker):
     expected = [Replay.model_construct(id="a" * 64)]
     engine = mocker.Mock()
