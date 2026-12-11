@@ -56,6 +56,13 @@ class NewReplayHandler(FileSystemEventHandler):
 
     def process_new_file(self, file_path: str):
         replay_raw = self.reader.load_replay_raw(file_path)
+        latest = self.replay_store.get_most_recent_replay()
+        if latest is not None and replay_raw.unix_timestamp <= latest.unix_timestamp:
+            log.debug(
+                "Ignoring replay no newer than the database: %s", basename(file_path)
+            )
+            return
+
         if self.reader.apply_filters(replay_raw):
             log.info(f"New replay {basename(file_path)}")
             replay = self.reader.to_typed_replay(replay_raw)
