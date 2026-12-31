@@ -24,7 +24,36 @@ def log_uncaught_exceptions(exc_type, exc_value, exc_traceback):
 
 
 sys.excepthook = log_uncaught_exceptions
+console_out = sys.stdout
 sys.stdout = open(log_file, "a", encoding="utf-8")
+
+MAIN_LOG_FILE = Path("logs/_obs_watcher.log")
+
+
+class LogTail:
+    """Non-blocking tail of a log file; call poll() periodically to emit new lines."""
+
+    def __init__(self, path: Path, out=console_out):
+        self.path = path
+        self.out = out
+        self._pos = path.stat().st_size if path.exists() else 0
+
+    def poll(self) -> None:
+        try:
+            size = self.path.stat().st_size
+        except FileNotFoundError:
+            return
+        if size < self._pos:  # truncated / recreated
+            self._pos = 0
+        if size == self._pos:
+            return
+        with open(self.path, "r", encoding="utf-8", errors="replace") as f:
+            f.seek(self._pos)
+            data = f.read()
+            self._pos = f.tell()
+        if data:
+            self.out.write(data)
+            self.out.flush()
 
 
 # we set this up as a standalone process so that OBS can run and react to SC2 UI changes without the need
@@ -41,9 +70,11 @@ def main(verbose, debug):
     sc2client = SC2Client(settings=settings)
 
     menu_screens = set([Screen.background, Screen.foreground, Screen.navigation])
+    tail = LogTail(MAIN_LOG_FILE)
 
     if debug:
         while True:
+            tail.poll()
             ui = sc2client.get_uiinfo()
             print(ui.activeScreens)
             sleep(1)
@@ -58,6 +89,7 @@ def main(verbose, debug):
 
             last_ui = None
             while True:
+                tail.poll()
                 ui = sc2client.get_uiinfo()
 
                 with open("logs/time.log", "r") as f:
