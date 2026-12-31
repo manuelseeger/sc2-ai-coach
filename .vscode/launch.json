@@ -42,6 +42,15 @@
       "preLaunchTask": "Build frontend"
     },
     {
+      "name": "Cockpit",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "cockpit.py",
+      "console": "integratedTerminal",
+      "envFile": "${workspaceFolder}/.env",
+      "args": []
+    },
+    {
       "name": "CLI full sync",
       "type": "debugpy",
       "request": "launch",

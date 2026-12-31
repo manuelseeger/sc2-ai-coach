@@ -1082,15 +1082,55 @@ dd.kv-value--token-output {
 
 @media (max-width: 980px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   .sidebar {
     position: static;
     height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     border-right: none;
     border-bottom: 1px solid var(--border);
-    gap: 16px;
+    gap: 8px 16px;
+    padding: 10px 14px;
+  }
+
+  .brand-block {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .nav-link {
+    padding: 5px 9px;
+  }
+
+  .nav-link span {
+    font-size: 0.76rem;
+  }
+
+  .nav-section-label,
+  .nav-link__badge {
+    display: none;
+  }
+
+  .nav-divider {
+    width: 1px;
+    height: auto;
+    margin: 0 6px;
+  }
+
+  .nav-utility {
+    padding-top: 0;
+    border-top: none;
   }
 
   .data-grid {

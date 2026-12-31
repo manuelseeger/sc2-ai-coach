@@ -129,6 +129,22 @@ To keep your win/loss stats for today and the current season visible while playi
 
 The table updates after each game, as long as AICoach is running to add new replays to the DB.
 
+### Cockpit (Windows)
+
+One window next to the game with the replay DB UI, your win/loss stats, the coach and OBS client logs, and a coding agent that can change the app itself. It is a plugin for [Pi Roam](https://pi.dev/roam), which is in alpha.
+
+Set up once:
+
+```sh
+> irm https://pi.dev/roam/install.ps1 | iex
+> cd webapp; npm install; npm run build; cd ..
+> cd roam/sc2-cockpit; npm install --ignore-scripts; cd ../..
+> pi-roam plugin install ./roam/sc2-cockpit --yes
+> uv run cockpit.py --login
+```
+
+Open the printed link to sign your browser in. After that, start it with `uv run cockpit.py`. AICoach and `obs_client.py` still run separately. The agent has full access to your machine and asks for a model sign-in on first use, or can reuse your Pi CLI logins. See [roam/sc2-cockpit/README.md](roam/sc2-cockpit/README.md).
+
 ### AI Coach
 
 Prerequisites:

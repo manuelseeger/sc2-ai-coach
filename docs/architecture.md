@@ -547,6 +547,7 @@ A standalone FastAPI application for inspecting and editing the persisted domain
 - `responses` - read-only list/detail of `AIResponseRecord` with `by-response-id` lookup
 - `map_stats` - aggregation-backed reporting surface
 - `tools` - `GET /api/tools` returns the current Responses tool schemas
+- `cockpit` - matchup stats, log tails and the project folder for the Roam cockpit
 
 The API never accesses MongoDB directly; it reuses the persistence stores and may extend them when new admin lookups are needed.
 
@@ -899,6 +900,10 @@ Secrets in `.env` file (Pydantic Settings reads them with the `AICOACH_` prefix 
 - Serves the built Vue SPA from `webapp/dist/` at `/`
 - OpenAPI: `/api/openapi.json`, docs at `/api/docs` and `/api/redoc`
 - During webapp development, run `npm run dev` inside `webapp/` for a Vite dev server that proxies `/api/*` to `127.0.0.1:8765`
+
+### `cockpit.py` - Roam cockpit
+- `uv run cockpit.py` starts the Admin API on port 8766 and Pi Roam, and opens the cockpit app; `--login` prints a browser sign-in link
+- The app is the Pi Roam plugin in `roam/sc2-cockpit/` (see its README). It frames the webapp, polls `/api/cockpit/*`, and hosts a coding agent session in this repository. It does not run the coach or `obs_client.py`
 
 ### `repcli.py` - Replay Database Management
 Command-line tool for replay database operations:
