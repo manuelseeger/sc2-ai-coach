@@ -93,7 +93,9 @@
       "envFile": "${workspaceFolder}/.env",
       "args": [
         "add",
-        "tests/testdata/replays/*"
+        "--add-student",
+        //"tests/testdata/replays/*"
+        "tests/testdata/replays/Site Delta LE (88).SC2Replay"
       ]
     },
   ]
