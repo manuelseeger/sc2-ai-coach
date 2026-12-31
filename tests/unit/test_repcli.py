@@ -246,3 +246,29 @@ def test_add_student_flag_persists_student_player_record(monkeypatch):
 
     assert result.exit_code == 0
     assert [call["player_name"] for call in enricher_calls] == [None, student_name]
+
+
+def test_stats_table_shows_matchups_and_totals():
+    from rich.console import Console
+
+    import repcli
+    from src.mapstats import Matchup
+
+    season = {
+        "ZergvTerran": Matchup(matchup="ZergvTerran", totalGames=4, wins=3, losses=1),
+        "ZergvZerg": Matchup(matchup="ZergvZerg", totalGames=1, wins=0, losses=1),
+    }
+    today = {
+        "ZergvZerg": Matchup(matchup="ZergvZerg", totalGames=1, wins=0, losses=1),
+    }
+
+    console = Console(width=80)
+    with console.capture() as capture:
+        console.print(repcli._stats_table(today, season))
+    rows = [line.split() for line in capture.get().splitlines()]
+
+    assert rows[1:] == [
+        ["ZvT", "-", "3-1", "75%"],
+        ["ZvZ", "0-1", "0%", "0-1", "0%"],
+        ["Total", "0-1", "0%", "3-2", "60%"],
+    ]

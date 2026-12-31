@@ -37,3 +37,38 @@ def test_matchups_by_map_aggregates_seeded_replays_in_fresh_container(
         assert len(maps) == 1, map_name
         assert maps[0].map == map_name
         assert maps[0].matchups, map_name
+
+
+def test_get_matchup_totals_sums_matchups_across_maps(mocker):
+    from src import mapstats
+    from src.mapstats import Matchup, MatchupsByMap
+
+    def matchup(name, wins, losses):
+        return Matchup(matchup=name, totalGames=wins + losses, wins=wins, losses=losses)
+
+    mocker.patch.object(
+        mapstats,
+        "list_map_stats",
+        return_value=[
+            MatchupsByMap(
+                map="A",
+                matchups=[matchup("ZergvTerran", 2, 1), matchup("ZergvZerg", 1, 0)],
+            ),
+            MatchupsByMap(map="B", matchups=[matchup("ZergvTerran", 1, 3)]),
+        ],
+    )
+
+    totals = mapstats.get_matchup_totals()
+
+    assert (totals["ZergvTerran"].wins, totals["ZergvTerran"].losses) == (3, 4)
+    assert totals["ZergvTerran"].totalGames == 7
+    assert (totals["ZergvZerg"].wins, totals["ZergvZerg"].losses) == (1, 0)
+
+
+def test_start_of_today_is_timezone_aware_local_midnight():
+    from src.mapstats import start_of_today
+
+    midnight = start_of_today()
+
+    assert midnight.tzinfo is not None
+    assert (midnight.hour, midnight.minute, midnight.second) == (0, 0, 0)

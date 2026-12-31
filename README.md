@@ -103,6 +103,7 @@ Commands:
   add       Add one or more replays to the DB
   echo      Echo pretty-printed parsed replay data from a .SC2Replay file
   query     Query the DB for replays and players
+  stats     Show today's and this season's win/loss stats by matchup
   sync      Sync replays and players from replay folder to MongoDB
   validate  Validate all replays in the DB.
 ```
@@ -119,6 +120,14 @@ Use the `--simulation` flag to just read replays but not commit to DB.
 The `replays` collection of the DB should now be populated with replay documents.
 
 See `uv run repcli.py sync --help` for more options. You can always repopulate the DB from replay files without destroying anything. AICoach does not change anything on the replay data in the DB.
+
+To keep your win/loss stats for today and the current season visible while playing, run this in a terminal window next to the game:
+
+```sh
+> uv run repcli.py stats --watch
+```
+
+The table updates after each game, as long as AICoach is running to add new replays to the DB.
 
 ### AI Coach
 

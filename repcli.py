@@ -2,6 +2,7 @@ import glob
 import json
 import logging
 import os
+import time
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from io import BytesIO
@@ -14,7 +15,9 @@ import climage
 import numpy as np
 from PIL import Image
 from pydantic import BaseModel, Field, ValidationError
+from pymongo.errors import PyMongoError
 from rich.console import Console
+from rich.live import Live
 from rich.logging import RichHandler
 from rich.table import Table
 from rich.theme import Theme
@@ -25,6 +28,7 @@ from src.runtime.playeridentity import build_player_identity_services
 from src.runtime.settings import Config, get_config
 
 if TYPE_CHECKING:
+    from src.mapstats import Matchup
     from src.persistence.replay_store import PlayerInfo, ReplayStore
     from src.playeridentity import PlayerIdentityEnricher
     from src.replays.reader import ReplayReader
@@ -335,6 +339,86 @@ def validate(logfile):
             summary.error_replays += 1
 
     console.print(summary.to_table())
+
+
+def _stats_cells(matchups: list["Matchup"]) -> tuple[str, str]:
+    wins = sum(m.wins for m in matchups)
+    losses = sum(m.losses for m in matchups)
+    if wins + losses == 0:
+        return "-", ""
+    winrate = wins / (wins + losses)
+    color = "green" if winrate >= 0.5 else "red"
+    return f"{wins}-{losses}", f"[{color}]{winrate:.0%}[/{color}]"
+
+
+def _stats_table(today: dict[str, "Matchup"], season: dict[str, "Matchup"]) -> Table:
+    table = Table(box=None, padding=(0, 1))
+    table.add_column("", style="bold")
+    table.add_column("Today", justify="right")
+    table.add_column("", justify="right")
+    table.add_column("Season", justify="right")
+    table.add_column("", justify="right")
+
+    for name in sorted(today.keys() | season.keys()):
+        student_race, opponent_race = name.split("v", 1)
+        table.add_row(
+            f"{student_race[0]}v{opponent_race[0]}",
+            *_stats_cells([today[name]] if name in today else []),
+            *_stats_cells([season[name]] if name in season else []),
+        )
+    table.add_row(
+        "Total",
+        *_stats_cells(list(today.values())),
+        *_stats_cells(list(season.values())),
+        style="bold",
+    )
+    return table
+
+
+@cli.command()
+@click.option(
+    "--watch", "-w", is_flag=True, default=False, help="Keep the stats on screen"
+)
+@click.option(
+    "--interval",
+    type=click.FloatRange(min=1),
+    default=5,
+    show_default=True,
+    help="Seconds between updates with --watch",
+)
+@click.pass_context
+def stats(ctx, watch: bool, interval: float):
+    """Show today's and this season's win/loss stats by matchup"""
+    from src.mapstats import get_matchup_totals, start_of_today
+
+    runtime = _get_runtime(ctx)
+
+    def render() -> Table:
+        today, season = (
+            get_matchup_totals(
+                min_date=min_date,
+                replay_store=runtime.replay_store,
+                settings=runtime.settings,
+            )
+            for min_date in (start_of_today(), runtime.settings.season_start)
+        )
+        return _stats_table(today, season)
+
+    if not watch:
+        console.print(render())
+        return
+
+    try:
+        with Live(render(), console=console, screen=True, auto_refresh=False) as live:
+            while True:
+                time.sleep(interval)
+                try:
+                    live.update(render(), refresh=True)
+                except PyMongoError as e:
+                    # Keep showing the last known stats until the DB is back
+                    logging.getLogger(__name__).debug("Stats update failed: %s", e)
+    except KeyboardInterrupt:
+        pass
 
 
 @cli.group()
