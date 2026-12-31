@@ -192,22 +192,28 @@ class SC2Client:
             sleep(delay)
         return None
 
+    def is_in_game(self) -> bool:
+        """True when no UI screens are active, i.e. the game has finished loading."""
+        uiinfo = self.get_uiinfo()
+        return uiinfo is not None and len(uiinfo.activeScreens) == 0
+
     def get_ongoing_gameinfo(self) -> GameInfo:
+        """Return gameinfo only for a live (non-replay), undecided game.
+
+        While the loading screen of a new game shows, /game still reports the
+        previous game or replay. Only trust /game once /ui shows we're in game.
+        """
         gameinfo = self.get_gameinfo()
-        if (
-            gameinfo
-            and gameinfo.displayTime > 0
-            and len(gameinfo.players) > 0
-            and gameinfo.players[0].result == Result.undecided
-        ):
+        if is_live_game(gameinfo) and self.is_in_game():
             return gameinfo
         return None
 
 
-def is_live_game(gameinfo: GameInfo) -> bool:
-    return (
+def is_live_game(gameinfo: GameInfo | None) -> bool:
+    return bool(
         gameinfo
         and gameinfo.displayTime > 0
+        and len(gameinfo.players) > 0
         and gameinfo.players[0].result == Result.undecided
         and not gameinfo.isReplay
     )
