@@ -21,6 +21,10 @@ During developement, testing, you may run:
 - The CLI `uv run repcli.py --validate`
 - The full app in text-only mode `uv run coach.py --repl`
 
+## CI checks
+
+`.pi/extensions/ci-checks.ts` runs what CI runs (lockfile, Ruff, unit tests) before Pi stops, when Python code, tests, templates or config changed. Needs Docker. When you change a check in `.github/workflows`, change it there and in `.pi/ci.env` too.
+
 ## Agent skills
 
 
