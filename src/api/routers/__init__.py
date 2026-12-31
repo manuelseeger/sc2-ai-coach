@@ -1,3 +1,4 @@
+from src.api.routers.cockpit import build_cockpit_router
 from src.api.routers.conversation_items import build_conversation_items_router
 from src.api.routers.conversations import build_conversations_router
 from src.api.routers.health import build_health_router
@@ -10,6 +11,7 @@ from src.api.routers.sessions import build_sessions_router
 from src.api.routers.tools import build_tools_router
 
 __all__ = [
+    "build_cockpit_router",
     "build_conversation_items_router",
     "build_conversations_router",
     "build_health_router",

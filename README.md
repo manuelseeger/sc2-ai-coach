@@ -103,6 +103,7 @@ Commands:
   add       Add one or more replays to the DB
   echo      Echo pretty-printed parsed replay data from a .SC2Replay file
   query     Query the DB for replays and players
+  stats     Show today's and this season's win/loss stats by matchup
   sync      Sync replays and players from replay folder to MongoDB
   validate  Validate all replays in the DB.
 ```
@@ -119,6 +120,30 @@ Use the `--simulation` flag to just read replays but not commit to DB.
 The `replays` collection of the DB should now be populated with replay documents.
 
 See `uv run repcli.py sync --help` for more options. You can always repopulate the DB from replay files without destroying anything. AICoach does not change anything on the replay data in the DB.
+
+To keep your win/loss stats for today and the current season visible while playing, run this in a terminal window next to the game:
+
+```sh
+> uv run repcli.py stats --watch
+```
+
+The table updates after each game, as long as AICoach is running to add new replays to the DB.
+
+### Cockpit (Windows)
+
+One window next to the game with the replay DB UI, your win/loss stats, the coach and OBS client logs, and a coding agent that can change the app itself. It is a plugin for [Pi Roam](https://pi.dev/roam), which is in alpha.
+
+Set up once:
+
+```sh
+> irm https://pi.dev/roam/install.ps1 | iex
+> cd webapp; npm install; npm run build; cd ..
+> cd roam/sc2-cockpit; npm install --ignore-scripts; cd ../..
+> pi-roam plugin install ./roam/sc2-cockpit --yes
+> uv run cockpit.py --login
+```
+
+Open the printed link to sign your browser in. After that, start it with `uv run cockpit.py`. AICoach and `obs_client.py` still run separately. The agent has full access to your machine and asks for a model sign-in on first use, or can reuse your Pi CLI logins. See [roam/sc2-cockpit/README.md](roam/sc2-cockpit/README.md).
 
 ### AI Coach
 

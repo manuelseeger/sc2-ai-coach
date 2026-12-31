@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime
+from datetime import datetime, time
 from functools import cached_property
 from typing import Any, ClassVar
 from urllib.parse import urlparse, urlunparse
@@ -160,6 +160,34 @@ def list_map_stats(
 
     maps: list[MatchupsByMap] = replay_store.db.find_many(**find_many_kwargs)
     return _sort_map_stats(maps)
+
+
+def start_of_today() -> datetime:
+    """Local midnight, timezone-aware so MongoDB compares it correctly to UTC dates."""
+    return datetime.combine(datetime.now().date(), time.min).astimezone()
+
+
+def get_matchup_totals(
+    min_date: datetime | None = None,
+    replay_store: ReplayStore | None = None,
+    *,
+    settings: ApiSettings | None = None,
+) -> dict[str, Matchup]:
+    """Stats per matchup across all maps, defaulting to the current season."""
+    totals: dict[str, Matchup] = {}
+    for entry in list_map_stats(
+        min_date=min_date, replay_store=replay_store, settings=settings
+    ):
+        for matchup in entry.matchups:
+            previous = totals.get(matchup.matchup)
+            totals[matchup.matchup] = Matchup(
+                matchup=matchup.matchup,
+                totalGames=matchup.totalGames
+                + (previous.totalGames if previous else 0),
+                wins=matchup.wins + (previous.wins if previous else 0),
+                losses=matchup.losses + (previous.losses if previous else 0),
+            )
+    return totals
 
 
 def add_path_segment(url: HttpUrl, *segments: Any) -> str:
