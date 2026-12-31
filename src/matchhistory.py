@@ -24,9 +24,10 @@ def build_race_report(df: pd.DataFrame) -> pd.DataFrame:
 
         mask = (df["player1_race"] == race1.value) & (df["player2_race"] == race2.value)
         matchup_df = df[mask]
-        if len(matchup_df) == 0:
+        matches_analyzed = len(matchup_df)
+        if matches_analyzed == 0:
             continue
-        matchup_winrate = sum(matchup_df["decision"] == "WIN") / len(matchup_df)
+        matchup_winrate = sum(matchup_df["decision"] == "WIN") / matches_analyzed
 
         # what is the rate of losses with duration < 45
         # We use 45 seconds as a threshold for "instant leave" because this is about the time for the initial scout.
@@ -42,15 +43,27 @@ def build_race_report(df: pd.DataFrame) -> pd.DataFrame:
                 "matchup": f"{race1.value[0]}v{race2.value[0]}",
                 "race1": race1.value,
                 "race2": race2.value,
+                "matches_analyzed": matches_analyzed,
                 "winrate": matchup_winrate,
                 "instant_leave_rate": instant_leave_rate,
             }
         )
-    columns = ["matchup", "race1", "race2", "winrate", "instant_leave_rate"]
+    columns = [
+        "matchup",
+        "race1",
+        "race2",
+        "matches_analyzed",
+        "winrate",
+        "instant_leave_rate",
+    ]
     report = pd.DataFrame(matchups, columns=columns)
     report.set_index("matchup", inplace=True)
     report = report.round(2)
-    log.debug(report.to_markdown(index=False))
+    log.debug(
+        "Matchup report (%d matches analyzed):\n%s",
+        report["matches_analyzed"].sum(),
+        report.to_markdown(index=False),
+    )
     return report
 
 
