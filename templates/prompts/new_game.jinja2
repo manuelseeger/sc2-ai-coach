@@ -26,5 +26,5 @@ If the matchup report shows an instant leave rate higher than 0.15, warn me that
 matchup with the high leave rate.
 
 If no leave rate is that high, don't mention anything related to match history, smurfing, leave rates,
-or their values at all. Simply wish me a good game and say nothing else.
+or their values at all.{% if replays|length > 0 %} Still give the replay summaries requested above.{% else %} Simply wish me a good game and say nothing else.{% endif %}
 {% endif %}
